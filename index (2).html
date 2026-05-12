@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de Horas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --bg:#f5f4f0;--surface:#fff;--surface2:#f0efe9;--surface3:#e8e7e1;
+  --border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.17);
+  --text:#1a1a18;--text2:#6b6b66;--text3:#a0a09a;
+  --r:10px;--rl:14px;
+  --g-bg:#eaf3de;--g:#3b6d11;--gbar:#639922;
+  --r-bg:#fcebeb;--rd:#a32d2d;--rbar:#e24b4a;
+  --b-bg:#e6f1fb;--bl:#0c447c;
+  --am-bg:#faeeda;--am:#633806;
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'Cascadia Code','Fira Code','Courier New',monospace;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1a;--surface:#252523;--surface2:#2e2e2b;
+  --border:rgba(255,255,255,.09);--border2:rgba(255,255,255,.18);
+  --text:#e8e8e2;--text2:#9e9e98;--text3:#6b6b66;
+  --g-bg:#173404;--g:#97c459;--gbar:#639922;
+  --r-bg:#501313;--rd:#f09595;--rbar:#e24b4a;
+  --b-bg:#042c53;--bl:#85b7eb;
+  --am-bg:#412402;--am:#fac775;
+}}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;}
+.wrap{max-width:960px;margin:0 auto;padding:1.5rem 1rem 4rem;}
+.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem;flex-wrap:wrap;gap:10px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-icon{width:42px;height:42px;background:var(--text);color:var(--surface);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;}
+.brand h1{font-size:20px;font-weight:700;letter-spacing:-.3px;}
+.brand p{font-size:12px;color:var(--text2);margin-top:2px;}
+.tabs{display:flex;gap:3px;background:var(--surface2);border-radius:10px;padding:4px;border:1px solid var(--border);}
+.tab{padding:7px 16px;border-radius:7px;font-size:13px;cursor:pointer;border:none;background:transparent;color:var(--text2);font-family:var(--font);transition:all .15s;display:flex;align-items:center;gap:5px;}
+.tab.on{background:var(--surface);color:var(--text);font-weight:600;border:1px solid var(--border);}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:1.25rem;}
+.ecard{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);padding:1rem 1rem .875rem;cursor:pointer;transition:border-color .15s,box-shadow .15s;user-select:none;}
+.ecard:hover{border-color:var(--border2);box-shadow:0 3px 10px rgba(0,0,0,.07);}
+.ecard.sel{border-color:var(--text);box-shadow:0 0 0 3px rgba(26,26,24,.08);}
+.ecard.vacant{opacity:.5;}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-bottom:10px;flex-shrink:0;}
+.ename{font-size:13px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ebval{font-size:22px;font-weight:700;font-family:var(--mono);letter-spacing:-.5px;}
+.ebval.pos{color:var(--g);}
+.ebval.neg{color:var(--rd);}
+.ebval.zero{color:var(--text3);}
+.elbl{font-size:11px;color:var(--text3);margin-top:1px;}
+.bbar{height:4px;background:var(--surface2);border-radius:2px;margin-top:10px;overflow:hidden;}
+.bfill{height:100%;border-radius:2px;transition:width .4s;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem;}
+.stitle{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:14px;}
+.ovrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.ovrow:last-child{border-bottom:none;}
+.ovav{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+.ovname{font-size:13px;min-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ovbw{flex:1;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+.ovbar{height:100%;border-radius:4px;}
+.ovval{font-size:13px;font-family:var(--mono);font-weight:700;min-width:68px;text-align:right;}
+.backbtn{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--text2);cursor:pointer;border:none;background:none;padding:0;margin-bottom:1rem;font-family:var(--font);}
+.backbtn:hover{color:var(--text);}
+.dhdr{display:flex;align-items:center;gap:14px;margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border);}
+.dav{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0;}
+.dname{font-size:18px;font-weight:700;}
+.dsub{font-size:13px;color:var(--text2);margin-top:3px;}
+.dbig{font-size:34px;font-weight:800;font-family:var(--mono);letter-spacing:-1px;}
+.dbig.pos{color:var(--g);}
+.dbig.neg{color:var(--rd);}
+.dbig.zero{color:var(--text3);}
+.blbl{font-size:11px;color:var(--text3);margin-top:2px;}
+.srow{display:flex;gap:10px;margin-bottom:1.25rem;flex-wrap:wrap;}
+.sc{flex:1;min-width:120px;background:var(--surface2);border-radius:var(--r);padding:10px 14px;}
+.sclbl{font-size:11px;color:var(--text2);margin-bottom:4px;}
+.scval{font-size:20px;font-weight:700;font-family:var(--mono);}
+.fwrap{background:var(--surface2);border-radius:var(--r);border:1px solid var(--border);padding:1rem;margin-bottom:1rem;}
+.ftabs{display:flex;gap:5px;margin-bottom:1rem;}
+.ftab{padding:7px 15px;border-radius:7px;font-size:13px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:var(--font);transition:all .15s;display:flex;align-items:center;gap:5px;}
+.ftab.on{background:var(--text);color:var(--surface);border-color:transparent;font-weight:600;}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.fld{display:flex;flex-direction:column;gap:4px;}
+.fld label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;}
+.fld input,.fld select{padding:8px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-family:var(--font);outline:none;transition:border-color .15s;}
+.fld input:focus,.fld select:focus{border-color:var(--border2);}
+.fld input[type=number]{font-family:var(--mono);}
+.notice{display:flex;align-items:flex-start;gap:8px;background:var(--am-bg);border-radius:8px;border:1px solid rgba(99,56,6,.15);padding:10px 12px;margin-bottom:10px;font-size:12px;color:var(--am);line-height:1.5;}
+.btn{padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:13px;cursor:pointer;font-family:var(--font);transition:all .12s;display:inline-flex;align-items:center;gap:6px;font-weight:500;}
+.btn:hover{background:var(--surface2);}
+.btn.pri{background:var(--text);color:var(--surface);border-color:transparent;}
+.btn.pri:hover{opacity:.85;}
+.btn.sm{padding:5px 10px;font-size:12px;}
+.btn.del{color:var(--rd);border-color:transparent;}
+.btn.del:hover{background:var(--r-bg);}
+.arow{display:flex;gap:6px;justify-content:flex-end;margin-bottom:1rem;}
+.elist{display:flex;flex-direction:column;gap:6px;}
+.eitem{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface2);border-radius:var(--r);border:1px solid var(--border);flex-wrap:wrap;}
+.edate{font-size:12px;color:var(--text2);min-width:90px;}
+.edesc{font-size:13px;flex:1;min-width:80px;}
+.ehrs{font-size:13px;font-family:var(--mono);font-weight:700;min-width:62px;text-align:right;white-space:nowrap;line-height:1.3;}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:600;white-space:nowrap;}
+.bwork{background:var(--g-bg);color:var(--g);}
+.boff{background:var(--r-bg);color:var(--rd);}
+.bplan{background:var(--b-bg);color:var(--bl);}
+.empty{text-align:center;padding:2.5rem;color:var(--text3);font-size:13px;line-height:1.8;}
+.empty i{font-size:30px;display:block;margin-bottom:8px;}
+hr{border:none;border-top:1px solid var(--border);margin:1.25rem 0;}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.citem{background:var(--surface2);border-radius:var(--r);border:1px solid var(--border);padding:12px 14px;display:flex;align-items:center;gap:10px;}
+.cinp{flex:1;min-width:0;}
+.cinp input[type=text]{width:100%;font-size:14px;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);font-family:var(--font);padding:2px 0 4px;outline:none;}
+.cinp input[type=text]:focus{border-bottom-color:var(--border2);}
+.ch{display:flex;align-items:center;gap:6px;margin-top:7px;}
+.ch label{font-size:11px;color:var(--text2);}
+.ch input{width:60px;padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-family:var(--mono);outline:none;}
+/* status */
+.sbar{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text3);margin-bottom:1.25rem;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.dot.ok{background:#639922;}
+.dot.err{background:var(--rbar);}
+.dot.load{background:var(--am);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.sbar a{color:inherit;margin-left:auto;text-decoration:none;font-size:11px;opacity:.7;}
+.sbar a:hover{opacity:1;}
+/* setup modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:999;padding:1rem;}
+.modal{background:var(--surface);border-radius:var(--rl);border:1px solid var(--border);padding:2rem;max-width:540px;width:100%;}
+.modal h2{font-size:18px;font-weight:700;margin-bottom:.5rem;}
+.modal p{font-size:13px;color:var(--text2);margin-bottom:1.5rem;line-height:1.6;}
+.mfld{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+.mfld label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;}
+.mfld input{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;font-family:var(--mono);outline:none;}
+.mfld input:focus{border-color:var(--border2);}
+.merr{font-size:12px;color:var(--rd);margin-top:8px;display:none;align-items:center;gap:5px;}
+.mfooter{font-size:11px;color:var(--text3);margin-top:1rem;display:flex;align-items:center;gap:5px;}
+@media(max-width:620px){
+  .fg3{grid-template-columns:1fr 1fr;}
+  .cgrid{grid-template-columns:1fr;}
+  .ovname{min-width:90px;}
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="ov" style="display:none">
+  <div class="modal">
+    <h2><i class="ti ti-database" style="vertical-align:-2px;margin-right:6px"></i>Conectar ao Supabase</h2>
+    <p>Informe as credenciais do seu projeto. Você as encontra em <strong>Project Settings → API</strong> no painel do Supabase.</p>
+    <div class="mfld"><label>Project URL</label><input id="sb-url" type="text" placeholder="https://xxxxxxxxxxx.supabase.co"></div>
+    <div class="mfld"><label>Anon / Public Key</label><input id="sb-key" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…"></div>
+    <div class="merr" id="merr"><i class="ti ti-alert-circle"></i><span id="merr-txt"></span></div>
+    <div style="display:flex;gap:8px;margin-top:1.25rem">
+      <button class="btn pri" onclick="saveCreds()" style="flex:1"><i class="ti ti-plug"></i> Conectar</button>
+    </div>
+    <p class="mfooter"><i class="ti ti-lock"></i> As credenciais ficam salvas apenas neste navegador.</p>
+  </div>
+</div>
+
+<div class="wrap" id="app">
+  <div style="text-align:center;padding:5rem;color:var(--text3)">
+    <i class="ti ti-loader-2" style="font-size:32px;display:block;margin-bottom:10px;animation:pulse 1s infinite"></i>
+    Iniciando…
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const AVC=[
+  {bg:'#e6f1fb',fg:'#0c447c'},{bg:'#e1f5ee',fg:'#085041'},
+  {bg:'#faeeda',fg:'#633806'},{bg:'#fbeaf0',fg:'#72243e'},
+  {bg:'#eaf3de',fg:'#27500a'},{bg:'#eeedfe',fg:'#3c3489'},
+  {bg:'#faece7',fg:'#712b13'},{bg:'#f1efe8',fg:'#444441'},
+  {bg:'#e6f1fb',fg:'#185fa5'},{bg:'#e1f5ee',fg:'#0f6e56'}
+];
+
+let sb=null, rtCh=null;
+let S={emps:[],entries:[],view:'dash',sel:null,showForm:false,formType:'work',status:'load'};
+
+/* ── CREDENTIALS ── */
+const getCreds=()=>({url:localStorage.getItem('sb_url')||'',key:localStorage.getItem('sb_key')||''});
+
+window.saveCreds=async()=>{
+  const url=document.getElementById('sb-url').value.trim();
+  const key=document.getElementById('sb-key').value.trim();
+  if(!url||!key){showErr('Preencha os dois campos.');return;}
+  if(!url.startsWith('https://')){showErr('A URL deve começar com https://');return;}
+  localStorage.setItem('sb_url',url); localStorage.setItem('sb_key',key);
+  document.getElementById('ov').style.display='none';
+  await boot(url,key);
+};
+function showErr(m){const e=document.getElementById('merr');document.getElementById('merr-txt').textContent=m;e.style.display='flex';}
+function showSetup(){
+  const c=getCreds();
+  if(c.url)document.getElementById('sb-url').value=c.url;
+  if(c.key)document.getElementById('sb-key').value=c.key;
+  document.getElementById('ov').style.display='flex';
+}
+
+/* ── DB ── */
+async function boot(url,key){
+  try{
+    sb=window.supabase.createClient(url,key);
+    await loadAll();
+    subscribeRT();
+  }catch(e){showSetup();showErr('Erro: '+e.message);}
+}
+
+async function loadAll(){
+  S.status='load'; render();
+  const[er,en]=await Promise.all([
+    sb.from('employees').select('*').order('id'),
+    sb.from('entries').select('*').order('created_at',{ascending:false})
+  ]);
+  if(er.error){S.status='err';render();return;}
+  S.emps=er.data||[]; S.entries=en.data||[]; S.status='ok'; render();
+}
+
+async function dbAdd(table,data){
+  const{error}=await sb.from(table).insert([data]);
+  if(error)alert('Erro ao salvar: '+error.message);
+  else await loadAll();
+}
+async function dbDel(table,id){
+  const{error}=await sb.from(table).delete().eq('id',id);
+  if(error)alert('Erro ao excluir: '+error.message);
+  else await loadAll();
+}
+async function dbUpd(table,id,data){
+  const{error}=await sb.from(table).update(data).eq('id',id);
+  if(error)alert('Erro ao atualizar: '+error.message);
+  else await loadAll();
+}
+
+function subscribeRT(){
+  if(rtCh)sb.removeChannel(rtCh);
+  rtCh=sb.channel('rt-all')
+    .on('postgres_changes',{event:'*',schema:'public',table:'entries'},()=>loadAll())
+    .on('postgres_changes',{event:'*',schema:'public',table:'employees'},()=>loadAll())
+    .subscribe();
+}
+
+/* ── HELPERS ── */
+const ini=n=>(n||'?').split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const av=i=>AVC[i%AVC.length];
+function getBalance(empId){
+  const emp=S.emps.find(e=>e.id===empId);
+  const def=emp?emp.hours_per_day:8;
+  return S.entries.filter(e=>e.emp_id===empId).reduce((acc,e)=>{
+    if(e.type==='work')    return acc+(parseFloat(e.worked)||0)-(parseFloat(e.expected)||def);
+    if(e.type==='off')     return acc-(parseFloat(e.hpd)||def);
+    return acc; // offplan não afeta saldo
+  },0);
+}
+function fmtH(h){
+  const s=h<0?'−':h>0?'+':'';const a=Math.abs(h);
+  const hh=Math.floor(a);const mm=Math.round((a-hh)*60);
+  return s+hh+'h'+(mm>0?mm+'m':'');
+}
+function fmtDate(d){if(!d)return'';const[y,m,dd]=d.slice(0,10).split('-');return`${dd}/${m}/${y}`;}
+function today(){return new Date().toISOString().slice(0,10);}
+function cls(b){return b>0?'pos':b<0?'neg':'zero';}
+
+/* ── STATUS BAR ── */
+function statusBar(){
+  const map={load:'load',ok:'ok',err:'err'};
+  const lbl={load:'Carregando dados…',ok:'Conectado · dados em tempo real',err:'Erro de conexão'};
+  return`<div class="sbar">
+    <span class="dot ${map[S.status]}"></span>
+    <span>${lbl[S.status]}</span>
+    <a href="#" onclick="showSetup();return false"><i class="ti ti-settings" style="font-size:13px;vertical-align:-1px"></i> Reconfigurar</a>
+  </div>`;
+}
+
+/* ── DASHBOARD ── */
+function renderDash(){
+  if(!S.emps.length)return`<div class="panel"><div class="empty"><i class="ti ti-users"></i>Nenhum funcionário encontrado.<br>Verifique se executou o SQL de configuração no Supabase.</div></div>`;
+  const bals=S.emps.map(e=>getBalance(e.id));
+  const maxA=Math.max(...bals.map(Math.abs),8);
+  const cards=S.emps.map((e,i)=>{
+    const b=bals[i];const a=av(i);
+    const bw=Math.min(100,Math.abs(b)/maxA*100);
+    const bc=b>0?'var(--gbar)':b<0?'var(--rbar)':'var(--text3)';
+    const isVacant=e.vacant;
+    return`<div class="ecard${isVacant?' vacant':''}" onclick="goDetail(${e.id})">
+      <div class="av" style="background:${a.bg};color:${a.fg}">${ini(e.name)}</div>
+      <div class="ename">${isVacant?`<em style="color:var(--text3);font-style:normal">${e.name}</em>`:e.name}</div>
+      <div class="ebval ${cls(b)}">${fmtH(b)}</div>
+      <div class="elbl">saldo de horas</div>
+      <div class="bbar"><div class="bfill" style="width:${bw}%;background:${bc}"></div></div>
+    </div>`;
+  }).join('');
+  const ovrows=S.emps.map((e,i)=>{
+    const b=bals[i];const a=av(i);
+    const bc=b>0?'var(--gbar)':b<0?'var(--rbar)':'var(--text3)';
+    const bw=Math.min(100,Math.abs(b)/maxA*100);
+    return`<div class="ovrow">
+      <div class="ovav" style="background:${a.bg};color:${a.fg}">${ini(e.name)}</div>
+      <div class="ovname">${e.name}</div>
+      <div class="ovbw"><div class="ovbar" style="width:${bw}%;background:${bc}"></div></div>
+      <div class="ovval" style="color:${bc}">${fmtH(b)}</div>
+    </div>`;
+  }).join('');
+  return`<div class="egrid">${cards}</div>
+  <div class="panel">
+    <div class="stitle">comparativo de saldo — todos os funcionários</div>
+    ${ovrows}
+  </div>`;
+}
+
+/* ── DETAIL ── */
+function renderDetail(empId){
+  const emp=S.emps.find(e=>e.id===empId);if(!emp)return'';
+  const idx=S.emps.indexOf(emp);const a=av(idx);
+  const b=getBalance(empId);
+  const ents=S.entries.filter(e=>e.emp_id===empId);
+  const totW=ents.filter(e=>e.type==='work').reduce((s,e)=>s+(parseFloat(e.worked)||0),0);
+  const totE=ents.filter(e=>e.type==='work').reduce((s,e)=>s+(parseFloat(e.expected)||emp.hours_per_day),0);
+  const offsTaken=ents.filter(e=>e.type==='off').length;
+  const offsPlanned=ents.filter(e=>e.type==='offplan').length;
+
+  let form='';
+  if(S.showForm){
+    const isW=S.formType==='work';
+    form=`<div class="fwrap">
+      <div class="ftabs">
+        <button class="ftab${isW?' on':''}" onclick="setFT('work')"><i class="ti ti-clock"></i> Lançar horas</button>
+        <button class="ftab${!isW?' on':''}" onclick="setFT('off')"><i class="ti ti-calendar-off"></i> Registrar folga</button>
+      </div>
+      ${isW?`
+        <div class="fg3">
+          <div class="fld"><label>Data</label><input type="date" id="fd" value="${today()}"></div>
+          <div class="fld"><label>Horas trabalhadas</label><input type="number" id="fw" value="${emp.hours_per_day}" min="0" max="24" step="0.5"></div>
+          <div class="fld"><label>Horas previstas</label><input type="number" id="fe" value="${emp.hours_per_day}" min="0" max="24" step="0.5"></div>
+        </div>
+        <div class="fld" style="margin-bottom:10px"><label>Observação (opcional)</label>
+          <input type="text" id="fn" placeholder="Ex: horas extras, projeto especial…">
+        </div>
+        <button class="btn pri" onclick="subWork(${emp.id},${emp.hours_per_day})"><i class="ti ti-check"></i> Salvar lançamento</button>
+      `:`
+        <div class="notice"><i class="ti ti-info-circle" style="font-size:16px;flex-shrink:0;margin-top:1px"></i>
+          <span><strong>Folga utilizada</strong> subtrai ${emp.hours_per_day}h do saldo do banco e fica registrada no histórico.
+          <strong>Folga planejada</strong> só reserva o dia sem afetar o saldo ainda.</span>
+        </div>
+        <div class="fg2">
+          <div class="fld"><label>Data da folga</label><input type="date" id="fod" value="${today()}"></div>
+          <div class="fld"><label>Tipo</label>
+            <select id="fot">
+              <option value="off">Folga utilizada — subtrai ${emp.hours_per_day}h do saldo</option>
+              <option value="offplan">Folga planejada — só reserva o dia</option>
+            </select>
+          </div>
+        </div>
+        <div class="fld" style="margin-bottom:10px"><label>Observação</label>
+          <input type="text" id="fon" placeholder="Ex: compensação de horas extras…">
+        </div>
+        <button class="btn pri" onclick="subOff(${emp.id},${emp.hours_per_day})"><i class="ti ti-check"></i> Registrar folga</button>
+      `}
+    </div>`;
+  }
+
+  const ehtml=ents.length===0
+    ?`<div class="empty"><i class="ti ti-inbox"></i>Nenhum lançamento ainda.</div>`
+    :`<div class="elist">${ents.map(e=>{
+        let badge='',hrs='',desc=e.notes||'—';
+        if(e.type==='work'){
+          const diff=(parseFloat(e.worked)||0)-(parseFloat(e.expected)||emp.hours_per_day);
+          badge=`<span class="badge bwork"><i class="ti ti-clock" style="font-size:11px"></i> trabalho</span>`;
+          hrs=`<div class="ehrs" style="color:${diff>=0?'var(--g)':'var(--rd)'}">${fmtH(diff)}<div style="font-size:11px;font-weight:500;color:var(--text3)">${e.worked}h / ${e.expected}h</div></div>`;
+        }else if(e.type==='off'){
+          badge=`<span class="badge boff"><i class="ti ti-calendar-minus" style="font-size:11px"></i> folga utilizada</span>`;
+          hrs=`<div class="ehrs" style="color:var(--rd)">−${e.hpd||emp.hours_per_day}h<div style="font-size:11px;font-weight:500;color:var(--text3)">deduzido</div></div>`;
+        }else{
+          badge=`<span class="badge bplan"><i class="ti ti-calendar-event" style="font-size:11px"></i> folga planejada</span>`;
+          hrs=`<div class="ehrs" style="color:var(--bl)">reservado</div>`;
+        }
+        return`<div class="eitem">
+          <span class="edate">${fmtDate(e.date)}</span>
+          ${badge}
+          <span class="edesc">${desc}</span>
+          ${hrs}
+          <button class="btn sm del" onclick="delEntry(${e.id})" title="Excluir"><i class="ti ti-trash" style="font-size:14px"></i></button>
+        </div>`;
+      }).join('')}</div>`;
+
+  return`
+    <button class="backbtn" onclick="setView('dash')"><i class="ti ti-arrow-left" style="font-size:15px"></i> Voltar ao painel</button>
+    <div class="panel">
+      <div class="dhdr">
+        <div class="dav" style="background:${a.bg};color:${a.fg}">${ini(emp.name)}</div>
+        <div style="flex:1">
+          <div class="dname">${emp.name}</div>
+          <div class="dsub">${emp.hours_per_day}h por dia &middot; ${ents.length} lançamento(s)</div>
+        </div>
+        <div style="text-align:right">
+          <div class="dbig ${cls(b)}">${fmtH(b)}</div>
+          <div class="blbl">saldo atual no banco</div>
+        </div>
+      </div>
+      <div class="srow">
+        <div class="sc"><div class="sclbl">horas trabalhadas</div><div class="scval">${totW.toFixed(1)}h</div></div>
+        <div class="sc"><div class="sclbl">horas previstas</div><div class="scval">${totE.toFixed(1)}h</div></div>
+        <div class="sc"><div class="sclbl">folgas utilizadas</div><div class="scval">${offsTaken}</div></div>
+        <div class="sc"><div class="sclbl">folgas planejadas</div><div class="scval">${offsPlanned}</div></div>
+      </div>
+      <div class="arow">
+        <button class="btn" onclick="toggleForm('work')"><i class="ti ti-clock-plus"></i> Lançar horas</button>
+        <button class="btn" onclick="toggleForm('off')"><i class="ti ti-calendar-off"></i> Registrar folga</button>
+      </div>
+      ${form}
+      <hr>
+      <div class="stitle">histórico completo de lançamentos</div>
+      ${ehtml}
+    </div>`;
+}
+
+/* ── CONFIG ── */
+function renderConfig(){
+  return`<div class="panel">
+    <div class="stitle">funcionários &amp; carga horária</div>
+    <div class="cgrid">
+      ${S.emps.map((e,i)=>{
+        const a=av(i);
+        return`<div class="citem">
+          <div class="av" style="background:${a.bg};color:${a.fg};width:36px;height:36px;min-width:36px;font-size:12px">${ini(e.name)}</div>
+          <div class="cinp">
+            <input type="text" value="${e.name}" onchange="updName(${e.id},this.value)" placeholder="Nome do funcionário">
+            <div class="ch"><label>h/dia:</label>
+              <input type="number" value="${e.hours_per_day}" min="1" max="16" step="0.5" onchange="updHpd(${e.id},this.value)">
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <hr>
+    <div class="stitle">conexão supabase</div>
+    <button class="btn del" onclick="disconnect()"><i class="ti ti-plug-x"></i> Desconectar / trocar projeto</button>
+    <p style="font-size:12px;color:var(--text3);margin-top:1rem;display:flex;align-items:center;gap:5px">
+      <i class="ti ti-info-circle"></i> Alterações no nome e carga horária são salvas direto no banco de dados.
+    </p>
+  </div>`;
+}
+
+/* ── RENDER ── */
+function render(){
+  const pos=S.emps.filter(e=>getBalance(e.id)>0).length;
+  document.getElementById('app').innerHTML=`
+    ${S.status!=='load'?statusBar():''}
+    <div class="hdr">
+      <div class="brand">
+        <div class="brand-icon"><i class="ti ti-clock-hour-4"></i></div>
+        <div><h1>Banco de Horas</h1>
+          <p>${S.emps.length} funcionários &middot; ${pos} com saldo positivo</p>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab${S.view!=='cfg'?' on':''}" onclick="setView('dash')"><i class="ti ti-layout-grid"></i> Painel</button>
+        <button class="tab${S.view==='cfg'?' on':''}" onclick="setView('cfg')"><i class="ti ti-settings"></i> Configurar</button>
+      </div>
+    </div>
+    ${S.view==='dash'?renderDash():''}
+    ${S.view==='detail'&&S.sel?renderDetail(S.sel):''}
+    ${S.view==='cfg'?renderConfig():''}`;
+}
+
+/* ── ACTIONS ── */
+window.setView=v=>{S.view=v;S.showForm=false;S.sel=null;render();};
+window.goDetail=id=>{
+  const e=S.emps.find(e=>e.id===id);
+  if(e?.vacant){alert('Esta é uma vaga futura. Acesse Configurar para adicionar o nome do funcionário.');return;}
+  S.sel=id;S.view='detail';S.showForm=false;render();
+};
+window.toggleForm=t=>{S.showForm=S.formType===t?!S.showForm:true;S.formType=t;render();};
+window.setFT=t=>{S.formType=t;S.showForm=true;render();};
+window.updName=(id,v)=>dbUpd('employees',id,{name:v.trim()||'Sem nome',vacant:!v.trim()});
+window.updHpd=(id,v)=>dbUpd('employees',id,{hours_per_day:parseFloat(v)||8});
+window.delEntry=id=>{if(confirm('Excluir este lançamento do histórico?'))dbDel('entries',id);};
+window.disconnect=()=>{if(confirm('Desconectar e trocar de projeto Supabase?')){localStorage.removeItem('sb_url');localStorage.removeItem('sb_key');location.reload();}};
+
+window.subWork=(empId,def)=>{
+  const date=document.getElementById('fd').value;
+  const worked=parseFloat(document.getElementById('fw').value)||def;
+  const expected=parseFloat(document.getElementById('fe').value)||def;
+  const notes=document.getElementById('fn').value.trim();
+  if(!date){alert('Informe a data.');return;}
+  S.showForm=false;
+  dbAdd('entries',{emp_id:empId,type:'work',date,worked,expected,notes});
+};
+window.subOff=(empId,def)=>{
+  const date=document.getElementById('fod').value;
+  const type=document.getElementById('fot').value;
+  const notes=document.getElementById('fon').value.trim();
+  if(!date){alert('Informe a data.');return;}
+  S.showForm=false;
+  dbAdd('entries',{emp_id:empId,type,date,hpd:def,notes});
+};
+
+/* ── BOOT ── */
+(async()=>{
+  const c=getCreds();
+  if(c.url&&c.key)await boot(c.url,c.key);
+  else{render();showSetup();}
+})();
+</script>
+</body>
+</html>
